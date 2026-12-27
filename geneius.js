@@ -1,6 +1,6 @@
 
 /*
-  GENEIUS ENTERTAINMENT & MANAGEMENT
+  GENIUS ENTERTAINMENT & MANAGEMENT
   Central Public Website Engine
 
   Pages:
@@ -805,7 +805,7 @@ function nav(active) {
       <a
         class="ge-brand"
         href="index.html"
-        aria-label="Geneius Entertainment & Management — Home"
+        aria-label="Genius Entertainment & Management — Home"
       >
         <img
           class="ge-brand-lamp"
@@ -817,7 +817,7 @@ function nav(active) {
         <img
           class="ge-brand-image"
           src="${CONFIG.gemLogo}"
-          alt="Geneius Entertainment & Management"
+          alt="Genius Entertainment & Management"
           onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
         >
 
@@ -875,7 +875,7 @@ function footer() {
   const copyright = el(
     "span",
     "",
-    `© ${new Date().getFullYear()} Geneius Entertainment & Management`
+    `© ${new Date().getFullYear()} Genius Entertainment & Management`
   );
 
   const contact = el("span");
@@ -2231,7 +2231,7 @@ function home(main) {
 
   hero.innerHTML = `
     <div class="ge-eyebrow">
-      Geneius Entertainment &amp; Management
+      Genius Entertainment &amp; Management
     </div>
 
     <h1>

@@ -1,6 +1,6 @@
 
 /*
- Geneius Entertainment
+ Genius Entertainment
  Booking Enquiries & Contracts — Admin Add-on
 
  Requires the Geneius Booking Review SQL setup.

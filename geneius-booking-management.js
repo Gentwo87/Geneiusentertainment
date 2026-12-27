@@ -1,6 +1,6 @@
 
 /*
- Geneius Entertainment
+ Genius Entertainment
  Booking Management Admin Add-on
 
  This is an admin management foundation.
@@ -235,7 +235,7 @@ if (host) {
 
       <label>Template title</label>
       <input id="gmTitle"
-        value="Geneius Entertainment Client Booking Terms">
+        value="Genius Entertainment Client Booking Terms">
 
       <label>Version</label>
       <input id="gmVersion" type="number"

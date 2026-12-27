@@ -1,5 +1,5 @@
 /*
- Geneius — Admin Contract Records (read-only)
+ Genius — Admin Contract Records (read-only)
  Uses the existing authenticated booking admin workspace and its RLS.
  No contract signature or payment status is invented by this screen.
 */
@@ -68,7 +68,7 @@ if (host) {
     const css = doc.createElement("style");
     css.textContent = "body{font:14px/1.55 Arial,sans-serif;color:#171717;margin:35px;max-width:850px}h1{font-size:24px}h2{font-size:18px;margin-top:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}dl{display:grid;grid-template-columns:180px 1fr;gap:8px}dt{font-weight:bold}p{margin:7px 0}@media print{body{margin:12mm}}";
     doc.head.append(css);
-    doc.body.append(node("h1","","Geneius Entertainment & Management"),node("h2","","Booking offer and agreement record"));
+    doc.body.append(node("h1","","Genius Entertainment & Management"),node("h2","","Booking offer and agreement record"));
     const dl = doc.createElement("dl");
     const details = [
       ["Customer",enquiry?.customer_name || "Not specified"],
