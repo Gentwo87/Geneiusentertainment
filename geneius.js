@@ -2428,6 +2428,10 @@ function home(main) {
   if(!upcoming.length)eventsSection.hidden=true;
   eventsSection.append(eventGrid);main.append(eventsSection);
   applyHomeLayout(main);
+  if(new URLSearchParams(location.search).has('visual_edit')) {
+    window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='genius-editor-preview')return;state.homeLayout=event.data.layout;main.replaceChildren();home(main)});
+    window.parent.postMessage({type:'genius-editor-ready'},location.origin);
+  }
 }
 
 const HOME_SECTIONS = ['hero','videos','artists','events'];
