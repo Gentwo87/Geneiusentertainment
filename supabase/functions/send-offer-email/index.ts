@@ -2,7 +2,7 @@
 // Secrets: RESEND_API_KEY, OFFER_FROM_EMAIL (verified sender), SUPABASE_URL,
 // SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (managed by Supabase).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const cors = {"Access-Control-Allow-Origin":"https://www.geneiusentertainment.com","Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"};
+const cors = {"Access-Control-Allow-Origin":"https://www.geniusent.co.uk","Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 const safe=(v:unknown)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
@@ -30,7 +30,7 @@ Deno.serve(async req=>{
   const {data:act}=await service.from("acts").select("name").eq("id",enquiry.act_id).maybeSingle();
   const key=Deno.env.get("RESEND_API_KEY"),sender=Deno.env.get("OFFER_FROM_EMAIL");
   if(!key||!sender)return reply(503,{error:"Email service not configured: set RESEND_API_KEY and OFFER_FROM_EMAIL"});
-  const link="https://www.geneiusentertainment.com/booking-offer.html?token="+token;
+  const link="https://www.geniusent.co.uk/booking-offer.html?token="+token;
   const pounds=(p:number)=>"£"+(Number(p||0)/100).toFixed(2);
   const html=`<div style="font:16px/1.6 Arial,sans-serif;max-width:640px;margin:auto;color:#252525"><h2 style="color:#a77b24">Geneius Entertainment &amp; Management</h2><p>Hello ${safe(enquiry.customer_name||"there")},</p><p>Thank you for your enquiry. Your booking offer is ready to review.</p><p><b>Act:</b> ${safe(act?.name||"To be confirmed")}<br><b>Date:</b> ${safe(enquiry.event_date||"To be confirmed")}<br><b>Venue:</b> ${safe(offer.venue||"To be confirmed")}<br><b>Performance fee:</b> ${pounds(offer.price_pence)}<br><b>Deposit:</b> ${pounds(offer.deposit_pence)}<br><b>Balance:</b> ${pounds(offer.price_pence-offer.deposit_pence)}</p><p><a href="${link}" style="display:inline-block;background:#c89b3c;color:#111;padding:12px 20px;text-decoration:none;border-radius:6px">Review your offer &amp; contract</a></p><p>Please read the full terms and accept through your private link. This email is not confirmation of a booking.</p><p>Geneius Entertainment &amp; Management</p></div>`;
   const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"geneius-offer-"+offer.id},body:JSON.stringify({from:sender,to:[enquiry.customer_email],subject:"Your Geneius booking offer — "+(enquiry.event_date||"event"),html})});
