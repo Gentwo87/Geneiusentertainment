@@ -100,7 +100,8 @@ const state = {
   packages: [],
   actNames: new Map(),
   query: "",
-  filter: "all"
+  filter: "all",
+  homeLayout: null
 };
 
 /* ==========================================
@@ -2266,6 +2267,7 @@ function home(main) {
     </div>
   `;
 
+  hero.dataset.siteSection = 'hero';
   main.append(hero);
 
   /* GENIE LAMP VIDEOS */
@@ -2343,6 +2345,7 @@ function home(main) {
     }
   );
 
+  videoGrid.dataset.siteSection = 'videos';
   main.append(videoGrid);
 
   /* FEATURED ARTISTS */
@@ -2399,7 +2402,27 @@ function home(main) {
   }
 
   section.append(grid);
+  section.dataset.siteSection = 'artists';
   main.append(section);
+  applyHomeLayout(main);
+}
+
+const HOME_SECTIONS = ['hero','videos','artists'];
+function applyHomeLayout(main) {
+  const layout = state.homeLayout || {};
+  const order = Array.isArray(layout.order) ? layout.order.filter(id=>HOME_SECTIONS.includes(id)) : HOME_SECTIONS;
+  for (const id of HOME_SECTIONS) if (!order.includes(id)) order.push(id);
+  for (const id of order) {
+    const node = [...main.children].find(n=>n.dataset.siteSection===id);
+    if (node) { node.hidden = Array.isArray(layout.hidden) && layout.hidden.includes(id); main.append(node); }
+  }
+  const hero = main.querySelector('[data-site-section="hero"]');
+  if (hero) {
+    const heading = hero.querySelector('h1');
+    const lead = hero.querySelector('.ge-lead');
+    if (heading && typeof layout.heading === 'string' && layout.heading.trim()) heading.textContent = layout.heading;
+    if (lead && typeof layout.intro === 'string' && layout.intro.trim()) lead.textContent = layout.intro;
+  }
 }
 
 /* ==========================================
@@ -2446,6 +2469,10 @@ async function boot() {
   }
 
   try {
+    if (page === 'home') {
+      const r = await db.from('genius_public_site_layout').select('published').eq('page','home').maybeSingle();
+      if (!r.error) state.homeLayout = r.data?.published || null;
+    }
     await load();
 
     main.replaceChildren();
