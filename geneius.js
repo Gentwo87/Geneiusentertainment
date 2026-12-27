@@ -1431,8 +1431,7 @@ function showShow(show) {
     );
 
     artists.forEach(artist => {
-      grid.append(
-        card(
+      const artistCard = card(
           artist.display_name,
           artist.biography,
           artist.images?.[0],
@@ -2388,8 +2387,9 @@ function home(main) {
           "View artist",
 
           () => showArtist(artist)
-        )
-      );
+        );
+      artistCard.dataset.artistId = artist.act_id;
+      grid.append(artistCard);
     });
 
   if (!state.artists.length) {
