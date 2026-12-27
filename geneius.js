@@ -2373,8 +2373,7 @@ function home(main) {
         artist.act_id
       );
 
-      grid.append(
-        card(
+      const artistCard = card(
           artist.display_name,
           artist.biography,
           artist.images?.[0],
