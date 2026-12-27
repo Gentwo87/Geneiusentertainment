@@ -1,3 +1,4 @@
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 // Genius homepage visual editor — loaded inside authenticated admin.
 const root=document.getElementById('geniusSiteEditor');
 if(root){
