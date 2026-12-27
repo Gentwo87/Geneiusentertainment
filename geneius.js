@@ -1431,16 +1431,14 @@ function showShow(show) {
     );
 
     artists.forEach(artist => {
-      grid.append(
-        card(
+      grid.append(card(
           artist.display_name,
           artist.biography,
           artist.images?.[0],
           [],
           "Enquire",
           () => showEnquiry(artist, show.id)
-        )
-      );
+        ));
     });
 
     content.append(grid);
@@ -2375,8 +2373,7 @@ function home(main) {
         artist.act_id
       );
 
-      grid.append(
-        card(
+      const artistCard = card(
           artist.display_name,
           artist.biography,
           artist.images?.[0],
@@ -2388,8 +2385,9 @@ function home(main) {
           "View artist",
 
           () => showArtist(artist)
-        )
-      );
+        );
+      artistCard.dataset.artistId = artist.act_id;
+      grid.append(artistCard);
     });
 
   if (!state.artists.length) {
@@ -2428,6 +2426,10 @@ function home(main) {
   if(!upcoming.length)eventsSection.hidden=true;
   eventsSection.append(eventGrid);main.append(eventsSection);
   applyHomeLayout(main);
+  if(new URLSearchParams(location.search).has('visual_edit')) {
+    window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='genius-editor-preview')return;state.homeLayout=event.data.layout;main.replaceChildren();home(main)});
+    window.parent.postMessage({type:'genius-editor-ready'},location.origin);
+  }
 }
 
 const HOME_SECTIONS = ['hero','videos','artists','events'];
