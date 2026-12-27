@@ -1431,15 +1431,14 @@ function showShow(show) {
     );
 
     artists.forEach(artist => {
-      const artistCard = card(
+      grid.append(card(
           artist.display_name,
           artist.biography,
           artist.images?.[0],
           [],
           "Enquire",
           () => showEnquiry(artist, show.id)
-        )
-      );
+        ));
     });
 
     content.append(grid);
