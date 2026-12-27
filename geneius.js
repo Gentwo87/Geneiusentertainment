@@ -101,7 +101,8 @@ const state = {
   actNames: new Map(),
   query: "",
   filter: "all",
-  homeLayout: null
+  homeLayout: null,
+  events: []
 };
 
 /* ==========================================
@@ -2367,9 +2368,9 @@ function home(main) {
     "ge-grid"
   );
 
-  state.artists
-    .slice(0, 4)
-    .forEach(artist => {
+  const chosen = Array.isArray(state.homeLayout?.featured) ? state.homeLayout.featured : [];
+  const selected = chosen.length ? chosen.map(id=>state.artists.find(a=>a.act_id===id)).filter(Boolean) : state.artists.slice(0,4);
+  selected.forEach(artist => {
       const shows = offeringsFor(
         artist.act_id
       );
@@ -2404,17 +2405,39 @@ function home(main) {
   section.append(grid);
   section.dataset.siteSection = 'artists';
   main.append(section);
+  const eventsSection = el('section','ge-section');
+  eventsSection.dataset.siteSection = 'events';
+  eventsSection.append(sectionHeader('What’s On','Upcoming performances and events.'));
+  const eventGrid = el('div','ge-grid');
+  const now = new Date(); const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const weekEnd = new Date(today); weekEnd.setDate(today.getDate()+7);
+  const upcoming = state.events.filter(e=>new Date(e.event_date+'T12:00:00')>=today).sort((a,b)=>a.event_date.localeCompare(b.event_date));
+  for (const event of upcoming) {
+    const article=el('article','ge-card');
+    article.append(imageBox(event.poster_url,event.title,true));
+    const body=el('div','ge-card-body');
+    const when=new Date(event.event_date+'T12:00:00');
+    const thisWeek=when<weekEnd;
+    if(thisWeek)body.append(el('div','ge-tags','THIS WEEK'));
+    body.append(el('h3','',event.title),el('p','',when.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+event.venue));
+    if(event.description)body.append(el('p','',event.description));
+    const url=safeUrl(event.booking_url);
+    if(url){const a=el('a','ge-button secondary','Event details / tickets');a.href=url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
+    article.append(body);eventGrid.append(article);
+  }
+  if(!upcoming.length)eventsSection.hidden=true;
+  eventsSection.append(eventGrid);main.append(eventsSection);
   applyHomeLayout(main);
 }
 
-const HOME_SECTIONS = ['hero','videos','artists'];
+const HOME_SECTIONS = ['hero','videos','artists','events'];
 function applyHomeLayout(main) {
   const layout = state.homeLayout || {};
-  const order = Array.isArray(layout.order) ? layout.order.filter(id=>HOME_SECTIONS.includes(id)) : HOME_SECTIONS;
+  const order = Array.isArray(layout.order) ? layout.order.filter(id=>HOME_SECTIONS.includes(id)) : [...HOME_SECTIONS];
   for (const id of HOME_SECTIONS) if (!order.includes(id)) order.push(id);
   for (const id of order) {
     const node = [...main.children].find(n=>n.dataset.siteSection===id);
-    if (node) { node.hidden = Array.isArray(layout.hidden) && layout.hidden.includes(id); main.append(node); }
+    if (node) { node.hidden = (id==='events' && !state.events.length) || (Array.isArray(layout.hidden) && layout.hidden.includes(id)); main.append(node); }
   }
   const hero = main.querySelector('[data-site-section="hero"]');
   if (hero) {
@@ -2474,6 +2497,7 @@ async function boot() {
       if (!r.error) state.homeLayout = r.data?.published || null;
     }
     await load();
+    if(page==='home') { const er=await db.from('genius_events').select('title,venue,event_date,poster_url,booking_url,description').eq('published',true).gte('event_date',new Date().toLocaleDateString('en-CA')).order('event_date'); if(!er.error)state.events=er.data||[]; }
 
     main.replaceChildren();
 
