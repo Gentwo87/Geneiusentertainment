@@ -1,6 +1,6 @@
 
 /*
-  Geneius Entertainment
+  Genius Entertainment
   Bank Details & Deposit Verification
   Admin add-on
 */
