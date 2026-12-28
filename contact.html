@@ -77,7 +77,7 @@
     </div>
 
     <h1>Contact Us</h1>
-    <p class="sub">Tell us about your event and the acts you’re interested in.</p>
+    <p class="sub">Tell us about your event and the acts you’re interested in. Or email <a href="mailto:contact@geniusent.co.uk" style="color:#ffd76a">contact@geniusent.co.uk</a>.</p>
 
     <form id="enquiryForm" class="panel" novalidate>
       <div class="row">
@@ -122,55 +122,25 @@
     <footer>© <span id="y"></span> Genius Entertainment</footer>
   </div>
 
-  <script>
-    // ==== CONFIG: paste your Apps Script "Web app" URL here ====
-    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbytLNPECNkwol-ndZ9071becPHouU5KoZd1uEO6W1vg64I8E_Zg2idgxTJhMe5I0mYZ/exec';
-    // Example (looks like this): https://script.google.com/macros/s/AKfycbx.../exec
-    // The Apps Script should email the submission to contact@geneiusentertainment.com
-
-    // Prefill the "acts" box from ?subject= in links like contact.html?subject=Gel%20Duo
-    (function prefill(){
-      const q = new URLSearchParams(location.search);
-      const subject = q.get('subject');
-      if(subject){ document.getElementById('acts').value = subject; }
-    })();
-
-    // Year in footer
-    document.getElementById('y').textContent = new Date().getFullYear();
-
-    // Submit handler — keeps layout the same, shows status inline
-    document.getElementById('enquiryForm').addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      const status = document.getElementById('status');
-      const btn = document.getElementById('sendBtn');
-      status.textContent = ''; status.classList.remove('error');
-
-      if(!ENDPOINT || ENDPOINT.includes('YOUR_APPS_SCRIPT_URL_HERE')){
-        status.textContent = '❌ Setup incomplete. Add your Apps Script URL.';
-        status.classList.add('error');
-        return;
-      }
-
-      btn.disabled = true;
-      status.textContent = 'Sending…';
-
-      // Build payload
-      const fd = new FormData(e.target);
-      // Helpful subject line for your inbox
-      fd.append('subject_line', `New enquiry: ${fd.get('acts') || 'General'} — ${fd.get('name')||''}`);
-
-      try{
-        // Use no-cors so we don’t need special headers; we optimistically show success.
-        await fetch(ENDPOINT, { method:'POST', mode:'no-cors', body: fd });
-
-        status.textContent = '✅ Thank you! Your enquiry has been sent.';
-        e.target.reset();
-      }catch(err){
-        status.textContent = '❌ Something went wrong. Please try again.';
-        status.classList.add('error');
-      }finally{
-        btn.disabled = false;
-      }
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    const db=createClient('https://gtzneetxgefimvadwqew.supabase.co','sb_publishable_tv5_T8hCxDhCmCehDZFWXA_BUgkTIO0');
+    const form=document.getElementById('enquiryForm'),status=document.getElementById('status'),btn=document.getElementById('sendBtn');
+    document.getElementById('y').textContent=new Date().getFullYear();
+    const subject=new URLSearchParams(location.search).get('subject');
+    if(subject)document.getElementById('acts').value=subject;
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();status.classList.remove('error');
+      const fd=new FormData(form),name=String(fd.get('name')||'').trim(),email=String(fd.get('email')||'').trim();
+      if(!name||!email||!form.checkValidity()){form.reportValidity();return}
+      const raw=String(fd.get('event_date')||'').trim();
+      let eventDate=null;
+      if(raw){const m=raw.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);if(!m){status.textContent='Please enter the date as dd/mm/yyyy.';status.classList.add('error');return}const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));if(d.getUTCDate()!==+m[1]||d.getUTCMonth()!==+m[2]-1||d.getUTCFullYear()!==+m[3]){status.textContent='Please enter a valid event date.';status.classList.add('error');return}eventDate=m[3]+'-'+m[2]+'-'+m[1]}
+      btn.disabled=true;status.textContent='Sending…';
+      const {error}=await db.from('genius_contact_messages').insert({name,email,phone:String(fd.get('phone')||'').trim(),event_date:eventDate,acts:String(fd.get('acts')||'').trim(),message:String(fd.get('message')||'').trim()});
+      btn.disabled=false;
+      if(error){console.error('Contact submission error',error);status.textContent='We could not save your enquiry. Please email contact@geniusent.co.uk instead.';status.classList.add('error');return}
+      status.textContent='Thank you. Your enquiry has been received and saved. We will be in touch.';form.reset();
     });
   </script>
 </body>

@@ -25,7 +25,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const CONFIG = {
   url: "https://gtzneetxgefimvadwqew.supabase.co",
   key: "sb_publishable_tv5_T8hCxDhCmCehDZFWXA_BUgkTIO0",
-  email: "contact@geneiusentertainment.com",
+  email: "contact@geniusent.co.uk",
   gemLogo: "GEMlogo.png",
   genieLogo: "logo.png"
 };
