@@ -26,7 +26,7 @@ const CONFIG = {
   url: "https://gtzneetxgefimvadwqew.supabase.co",
   key: "sb_publishable_tv5_T8hCxDhCmCehDZFWXA_BUgkTIO0",
   email: "contact@geniusent.co.uk",
-  gemLogo: "GEMlogo.png",
+  gemLogo: "geniuslogo.png",
   genieLogo: "logo.png"
 };
 
@@ -200,11 +200,11 @@ button {
 
 .ge-brand-image {
   display: block;
-  width: clamp(125px, 17vw, 200px);
-  height: 90px;
+  width: clamp(185px, 24vw, 300px);
+  height: 100px;
   object-fit: contain;
 
-  transform: translate(15px, 22px) scale(1.65);
+  transform: none;
   transform-origin: center;
 }
 
@@ -747,8 +747,8 @@ button {
   }
 
   .ge-brand-image {
-    width: 145px;
-    height: 70px;
+    width: min(230px, 62vw);
+    height: 80px;
   }
 
   .ge-brand-lamp {
@@ -809,14 +809,7 @@ function nav(active) {
         href="index.html"
         aria-label="Genius Entertainment & Management — Home"
       >
-        <img
-          class="ge-brand-lamp"
-          src="${CONFIG.genieLogo}"
-          alt=""
-          onerror="this.style.display='none'"
-        >
-
-        <img
+<img
           class="ge-brand-image"
           src="${CONFIG.gemLogo}"
           alt="Genius Entertainment & Management"
@@ -824,7 +817,7 @@ function nav(active) {
         >
 
         <span class="ge-logo" style="display:none">
-          GENEIUS
+          GENIUS
           <small>ENTERTAINMENT &amp; MANAGEMENT</small>
         </span>
       </a>
